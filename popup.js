@@ -22,16 +22,15 @@ async function init() {
     toggle.disabled = true;
     notice.hidden = true;
     try {
-      if (!enabled && !await chrome.permissions.request({ origins: [site.pattern] })) {
-        showNotice("Site access is required to block redirects.");
-        return;
-      }
-
       const result = await chrome.runtime.sendMessage({
         type: "set-site",
         url: tab.url,
         enabled: !enabled,
       });
+      if (result?.denied) {
+        showNotice("Site access is required to block redirects.");
+        return;
+      }
       if (!result?.ok) throw new Error(result?.error);
       enabled = await siteEnabled(site);
       render();

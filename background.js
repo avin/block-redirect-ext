@@ -34,7 +34,7 @@ function refreshAction(tabId) {
         }),
         chrome.action.setTitle({
           tabId,
-        title: enabled ? "Redirect blocking enabled" : "Redirect blocking disabled",
+          title: enabled ? "Redirect blocking enabled" : "Redirect blocking disabled",
         }),
       ]);
     } catch (error) {
@@ -56,10 +56,26 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }
 
   if (message.type !== "set-site" || sender.url !== chrome.runtime.getURL("popup.html")) return;
-  const change = pendingChange.then(() => setSite(siteFor(message.url), message.enabled));
-  pendingChange = change.catch(() => {});
-  change.then(
-    () => respond({ ok: true }),
+  const site = siteFor(message.url);
+  if (!site) {
+    respond({ ok: false, error: "Unsupported site." });
+    return;
+  }
+
+  // Request access in the same turn as the popup click, before awaiting anything.
+  const permission = message.enabled
+    ? chrome.permissions.request({ origins: [site.pattern] })
+    : Promise.resolve(true);
+
+  permission.then(async (granted) => {
+    if (!granted) return { ok: false, denied: true };
+
+    const change = pendingChange.then(() => setSite(site, message.enabled));
+    pendingChange = change.catch(() => {});
+    await change;
+    return { ok: true };
+  }).then(
+    respond,
     (error) => respond({ ok: false, error: error.message }),
   );
   return true;

@@ -11,7 +11,7 @@ Redirect Blocker pauses client-side redirects and form submissions on the sites 
 ## Use
 
 1. Open a site, click **Redirect Blocker** in the Chrome toolbar, and select **Block redirects**.
-2. Grant access to the site when Chrome asks. Blocking applies to the exact hostname shown in the popup, across its HTTP and HTTPS pages.
+2. Grant access to the site when Chrome asks. Blocking turns on automatically for the exact hostname shown in the popup, across its HTTP and HTTPS pages.
 3. When a notification appears, select **Continue** to follow the redirect or submit the form. Select **Dismiss** to stay on the page.
 
 The toolbar icon is red when blocking is enabled and gray when it is disabled. To turn blocking off, open the popup and select **Unblock redirects**.
